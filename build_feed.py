@@ -13,6 +13,7 @@ def call(endpoint, body, token=None):
     data = ('<?xml version="1.0" encoding="UTF-8"?>' + body).encode("utf-8")
     req = urllib.request.Request(BASE + endpoint, data=data, method="POST")
     req.add_header("Content-Type", "application/xml")
+    req.add_header("User-Agent", "hc-feed-builder/1.0")
     if token:
         req.add_header("Authorization", "Bearer " + token)
     if PROXY_KEY:
@@ -22,6 +23,8 @@ def call(endpoint, body, token=None):
             with urllib.request.urlopen(req, timeout=120) as r:
                 return ET.fromstring(r.read())
         except Exception as e:
+            if hasattr(e, "read"):
+                print(f"  {BASE}{endpoint} -> {e}: {e.read()[:500]!r}", file=sys.stderr)
             if attempt == 2:
                 raise
             print(f"  hiba ({e}), újrapróbálás...", file=sys.stderr)
