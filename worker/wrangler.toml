@@ -1,0 +1,14 @@
+name = "hc-feed-cron"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+
+[triggers]
+crons = ["0 * * * *"]
+
+[vars]
+GITHUB_OWNER = "IDE_A_GITHUB_FELHASZNALONEV"
+GITHUB_REPO = "hc-app-feed"
+
+# Titkok (nem ide!):
+#   npx wrangler secret put GITHUB_TOKEN
+#   npx wrangler secret put RUN_KEY   (opcionális, kézi teszthez)

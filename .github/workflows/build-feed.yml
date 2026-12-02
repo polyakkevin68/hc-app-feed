@@ -1,0 +1,43 @@
+name: Build feed
+
+on:
+  workflow_dispatch:      # a Cloudflare Worker indítja óránként
+  push:
+    branches: [main]
+  schedule:
+    - cron: "30 */6 * * *" # tartalék, ha a Worker nem futna
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generate feed
+        env:
+          UNAS_API_KEY: ${{ secrets.UNAS_API_KEY }}
+          FEED_OUT: public/hc_app_feed.xml
+        run: |
+          mkdir -p public
+          python build_feed.py
+          touch public/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - id: deploy
+        uses: actions/deploy-pages@v4
