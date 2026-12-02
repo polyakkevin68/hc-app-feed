@@ -19,6 +19,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -30,6 +31,8 @@ jobs:
       - name: Generate feed
         env:
           UNAS_API_KEY: ${{ secrets.UNAS_API_KEY }}
+          UNAS_BASE: ${{ secrets.UNAS_BASE }}
+          PROXY_KEY: ${{ secrets.PROXY_KEY }}
           FEED_OUT: public/hc_app_feed.xml
         run: |
           mkdir -p public

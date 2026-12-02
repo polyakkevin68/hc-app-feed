@@ -2,7 +2,8 @@
 import os, sys, time, datetime, urllib.request
 import xml.etree.ElementTree as ET
 
-BASE = "https://api.unas.eu/shop/"
+BASE = (os.environ.get("UNAS_BASE") or "https://api.unas.eu/shop/").rstrip("/") + "/"
+PROXY_KEY = os.environ.get("PROXY_KEY", "")
 DIR = os.path.dirname(os.path.abspath(__file__))
 OUT = os.environ.get("FEED_OUT") or os.path.join(DIR, "hc_app_feed.xml")
 PAGE = 100
@@ -14,12 +15,14 @@ def call(endpoint, body, token=None):
     req.add_header("Content-Type", "application/xml")
     if token:
         req.add_header("Authorization", "Bearer " + token)
-    for attempt in range(5):
+    if PROXY_KEY:
+        req.add_header("X-Proxy-Key", PROXY_KEY)
+    for attempt in range(3):
         try:
-            with urllib.request.urlopen(req, timeout=300) as r:
+            with urllib.request.urlopen(req, timeout=120) as r:
                 return ET.fromstring(r.read())
         except Exception as e:
-            if attempt == 4:
+            if attempt == 2:
                 raise
             print(f"  hiba ({e}), újrapróbálás...", file=sys.stderr)
             time.sleep(3 * (attempt + 1))

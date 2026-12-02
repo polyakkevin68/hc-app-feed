@@ -4,3 +4,5 @@ public/
 __pycache__/
 worker/node_modules/
 worker/.wrangler/
+.dev.vars
+worker/.dev.vars
